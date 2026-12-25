@@ -1,0 +1,169 @@
+{
+  "name": "Octoque: new YouTube video, teaser to Instagram, TikTok and X",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## New YouTube video, teaser everywhere\n\nWhen your channel publishes a video, this posts a teaser to Instagram, TikTok and X at each one's **golden hour**: the video's thumbnail with a hook caption, and the link on X (Instagram and TikTok say *link in bio*).\n\n**Set up**\n1. In **New YouTube video**, replace `YOUR_CHANNEL_ID` (YouTube Studio, Settings, Channel, Advanced: it starts with UC).\n2. In **Post the teaser**, add your Octoque credential and pick your Instagram, TikTok and X accounts.\n3. Turn the workflow on.\n\nHave a vertical teaser clip? Put its direct link in **Teaser details**, field *mediaUrl*, and the clip is posted instead of the thumbnail.",
+        "height": 440,
+        "width": 480
+      },
+      "id": "6519ca53-fcb4-4177-b0da-5d2f05c92005",
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -120,
+        -280
+      ]
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "feedUrl": "https://www.youtube.com/feeds/videos.xml?channel_id=YOUR_CHANNEL_ID"
+      },
+      "id": "73451bcb-6627-4a18-b2ce-548f05b905d0",
+      "name": "New YouTube video",
+      "type": "n8n-nodes-base.rssFeedReadTrigger",
+      "typeVersion": 1,
+      "position": [
+        420,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c26cc6e6-a3e7-4a4e-a5a7-24799f889871",
+              "name": "videoId",
+              "value": "={{ ($json.id || '').replace('yt:video:', '') || $json.link.split('v=')[1] }}",
+              "type": "string"
+            },
+            {
+              "id": "4dabe3e4-3e70-4b89-ae0e-63fb17d82a9f",
+              "name": "title",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "5f661eed-74bd-4178-b167-293d20f5fa4d",
+              "name": "link",
+              "value": "={{ $json.link }}",
+              "type": "string"
+            },
+            {
+              "id": "509017a0-2bd4-4971-9214-d8261ec85e65",
+              "name": "mediaUrl",
+              "value": "=https://i.ytimg.com/vi/{{ ($json.id || '').replace('yt:video:', '') }}/maxresdefault.jpg",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f3bff923-94d4-4fd3-9362-31c40ffcdf01",
+      "name": "Teaser details",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "post",
+        "operation": "create",
+        "accountIds": [],
+        "caption": "=New video: {{ $json.title }}\n\nFull video on my YouTube, link in bio.",
+        "when": "goldenHour",
+        "mediaSource": "url",
+        "mediaUrls": "={{ $json.mediaUrl }}",
+        "platformCaptions": {
+          "caption": [
+            {
+              "platform": "x",
+              "caption": "=New video: {{ $json.title }}\n\n{{ $json.link }}"
+            },
+            {
+              "platform": "tiktok",
+              "caption": "=New video on YouTube: {{ $json.title }}. Link in bio."
+            }
+          ]
+        },
+        "options": {
+          "idempotencyKey": "=yt-{{ $json.videoId }}"
+        }
+      },
+      "id": "c700667c-c258-4501-83af-247f48a5736c",
+      "name": "Post the teaser",
+      "type": "n8n-nodes-octoque.octoque",
+      "typeVersion": 1,
+      "position": [
+        900,
+        0
+      ],
+      "credentials": {
+        "octoqueApi": {
+          "id": "",
+          "name": "Octoque account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "New YouTube video": {
+      "main": [
+        [
+          {
+            "node": "Teaser details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Teaser details": {
+      "main": [
+        [
+          {
+            "node": "Post the teaser",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "Octoque"
+    },
+    {
+      "name": "YouTube"
+    },
+    {
+      "name": "Instagram"
+    },
+    {
+      "name": "TikTok"
+    },
+    {
+      "name": "X"
+    }
+  ]
+}

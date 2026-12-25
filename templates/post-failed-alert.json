@@ -1,0 +1,121 @@
+{
+  "name": "Octoque: post didn't go out, alert on Slack and email",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Post didn't go out: tell me at once\n\nOctoque retries what it safely can. When a platform still says no (an expired login, a video too long), this sends the plain reason and a link to fix it to Slack and to your inbox.\n\n**Set up**\n1. In **Post didn't go out**, add your Octoque credential. The API key needs **webhook.manage**. Activating the workflow registers the webhook in Octoque for you; deactivating removes it.\n2. Pick a Slack channel in **Slack alert** and an address in **Email alert** (or delete the one you don't use).\n3. Turn the workflow on. Use *Send test* on the webhook in Octoque (You, Developers & AI) to see it work.\n\nYour n8n needs a public https address.",
+        "height": 420,
+        "width": 480
+      },
+      "id": "9603bd31-a472-4afc-9c02-45b775ae1259",
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -120,
+        -280
+      ]
+    },
+    {
+      "parameters": {
+        "events": [
+          "post.failed"
+        ],
+        "options": {
+          "includeTests": true
+        }
+      },
+      "id": "34873e3c-81a6-4c85-9135-136846543752",
+      "name": "Post didn't go out",
+      "type": "n8n-nodes-octoque.octoqueTrigger",
+      "typeVersion": 1,
+      "position": [
+        420,
+        0
+      ],
+      "webhookId": "5f62bec8-c928-4788-876e-d1a62a5b44db",
+      "credentials": {
+        "octoqueApi": {
+          "id": "",
+          "name": "Octoque account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "text": "=*Didn't post on {{ $json.data.target.platform }}* (@{{ $json.data.target.handle }})\n{{ $json.data.target.error_message || 'No reason given.' }}\n\nCaption: {{ ($json.data.post.caption || '').slice(0, 120) }}\nFix it or retry: https://octoque.com/app/posts/{{ $json.data.post.id }}",
+        "otherOptions": {}
+      },
+      "id": "e60fc15d-607f-44e9-b7ad-71f112737f35",
+      "name": "Slack alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        680,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "alerts@example.com",
+        "toEmail": "you@example.com",
+        "subject": "=Didn't post on {{ $json.data.target.platform }}: {{ $json.data.target.error_message || 'see Octoque' }}",
+        "emailFormat": "text",
+        "text": "=Didn't post on {{ $json.data.target.platform }} (@{{ $json.data.target.handle }})\n{{ $json.data.target.error_message || 'No reason given.' }}\n\nCaption: {{ ($json.data.post.caption || '').slice(0, 120) }}\nFix it or retry: https://octoque.com/app/posts/{{ $json.data.post.id }}",
+        "options": {}
+      },
+      "id": "fd12f114-8ed4-4d8b-b1dd-f92749a12565",
+      "name": "Email alert",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        680,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "Post didn't go out": {
+      "main": [
+        [
+          {
+            "node": "Slack alert",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Email alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "Octoque"
+    },
+    {
+      "name": "Alerts"
+    },
+    {
+      "name": "Slack"
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "name": "Octoque: new blog post, scheduled at golden hour",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## New blog post, scheduled at golden hour\n\nWhen your blog (or any RSS feed) publishes a post, this makes an Octoque post with the title and link and schedules it at each platform's **golden hour**, in your audience's time zone.\n\n**Set up**\n1. Paste your feed address in **New blog post**.\n2. In **Schedule at golden hour**, add your Octoque credential (API key with post.read, post.write, post.publish) and pick the accounts.\n3. Turn the workflow on.\n\nText posts suit LinkedIn, X, Threads, Bluesky and Facebook. Instagram and TikTok need a video or photo: set *Video or Photo* to *From a Link* and map the post's cover image.\n\nThe idempotency key is the post's link, so a feed that repeats an item never makes a second post.",
+        "height": 420,
+        "width": 460
+      },
+      "id": "67efd94b-f12a-4f69-b126-138902f0ae20",
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -120,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "feedUrl": "https://example.com/feed.xml"
+      },
+      "id": "f0feae42-3401-4b31-9ad2-d333ddd8f1e9",
+      "name": "New blog post",
+      "type": "n8n-nodes-base.rssFeedReadTrigger",
+      "typeVersion": 1,
+      "position": [
+        400,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "post",
+        "operation": "create",
+        "accountIds": [],
+        "caption": "={{ $json.title }}\n\n{{ ($json.contentSnippet || '').slice(0, 220) }}\n\nRead it here: {{ $json.link }}",
+        "when": "goldenHour",
+        "mediaSource": "none",
+        "platformCaptions": {
+          "caption": [
+            {
+              "platform": "x",
+              "caption": "={{ $json.title }} {{ $json.link }}"
+            }
+          ]
+        },
+        "options": {
+          "idempotencyKey": "={{ $json.guid || $json.link }}"
+        }
+      },
+      "id": "c8877fd0-6911-424a-b08b-fc1bee1ae37d",
+      "name": "Schedule at golden hour",
+      "type": "n8n-nodes-octoque.octoque",
+      "typeVersion": 1,
+      "position": [
+        640,
+        0
+      ],
+      "credentials": {
+        "octoqueApi": {
+          "id": "",
+          "name": "Octoque account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "New blog post": {
+      "main": [
+        [
+          {
+            "node": "Schedule at golden hour",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "Octoque"
+    },
+    {
+      "name": "RSS"
+    },
+    {
+      "name": "Golden hour"
+    }
+  ]
+}
