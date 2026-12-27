@@ -1,6 +1,6 @@
 {
 	"name": "n8n-nodes-octoque",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "Octoque for n8n: schedule videos and posts to Instagram, TikTok, YouTube, LinkedIn, X and more at each platform's golden hour, and start workflows when posts go live or fail.",
 	"license": "MIT",
 	"homepage": "https://octoque.com/developers/n8n",
